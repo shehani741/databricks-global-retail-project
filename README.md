@@ -1,6 +1,6 @@
 # Global Retail Data Pipeline on Databricks (Medallion Architecture)
 
-An end-to-end batch data pipeline built on Databricks with PySpark, Spark SQL and Delta Lake. Raw retail data (customers, products and transactions) is loaded into a **Bronze** layer, cleaned and loaded incrementally into a **Silver** layer, and aggregated into **Gold** tables for sales reporting.
+An end-to-end batch data pipeline built on Databricks with PySpark, Spark SQL and Delta Lake. Raw retail data (customers, products and transactions) is loaded into a **Bronze** layer, cleaned and loaded incrementally into a **Silver** layer, and aggregated into **Gold** tables that feed a **Power BI** sales report.
 
 I built this project while completing a Databricks course, to practise data engineering on a lakehouse platform.
 
@@ -21,6 +21,9 @@ SILVER  (globalretail_silver)   cleaned, validated, business-ready data
             ▼
 GOLD    (globalretail_gold)     reporting tables
    gold_daily_sales | gold_category_sales
+            │
+            ▼
+POWER BI                        sales reporting on the Gold tables
 ```
 
 ## Tech stack
@@ -29,6 +32,7 @@ GOLD    (globalretail_gold)     reporting tables
 - PySpark and Spark SQL
 - Delta Lake (Delta tables, `MERGE INTO` upserts)
 - Python (`dbutils` for file handling)
+- Power BI (connected to the Databricks SQL Warehouse)
 
 ## What each layer does
 
@@ -58,6 +62,10 @@ GOLD    (globalretail_gold)     reporting tables
 - `gold_daily_sales`: total sales per day.
 - `gold_category_sales`: total sales per product category (orders joined with products).
 
+### Power BI: reporting
+- Connected Power BI to the Gold tables through the Databricks SQL Warehouse (server hostname, HTTP path and a personal access token).
+- Built a report on daily sales and sales by product category.
+
 ## Notebooks
 
 | Layer | Notebook | Purpose |
@@ -81,6 +89,7 @@ GOLD    (globalretail_gold)     reporting tables
    - `bronze_layer/transactions/`
 2. Upload the source files (`customer.csv`, `products.json`, `transaction.snappy.parquet`) to those folders.
 3. Run the notebooks in this order: Bronze → Silver → Gold, starting with the `*_DB` notebook in each layer.
+4. In Power BI Desktop, choose **Get Data → Azure Databricks**, enter the SQL Warehouse server hostname and HTTP path, sign in with a personal access token, and load the `globalretail_gold` tables.
 
 ## What I learned
 
@@ -88,7 +97,7 @@ GOLD    (globalretail_gold)     reporting tables
 - Reading different file formats with PySpark and storing them as Delta tables.
 - Incremental loading with a watermark timestamp, and upserts with `MERGE INTO`.
 - Writing data quality rules in Spark SQL: handling nulls, negative values and out-of-range values.
-- Building aggregated tables for reporting and BI tools such as Power BI.
+- Building aggregated tables and connecting them to Power BI for reporting.
 
 ## Author
 
