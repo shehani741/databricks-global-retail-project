@@ -16,7 +16,7 @@ BRONZE  (globalretail_bronze)   raw data + ingestion timestamp, Delta tables
             │   incremental load (only new records) + cleaning + MERGE
             ▼
 SILVER  (globalretail_silver)   cleaned, validated, business-ready data
-   silver_products | silver_orders
+   silver_customers | silver_products | silver_orders
             │   aggregation
             ▼
 GOLD    (globalretail_gold)     reporting tables
@@ -45,6 +45,11 @@ POWER BI                        sales reporting on the Gold tables
 
 ### Silver: cleaning and incremental load
 - **Incremental processing:** each run reads the latest `last_updated` value from the Silver table and loads only Bronze records ingested after it (on the first run, it loads everything).
+- **Customers:**
+  - keeps only customers aged 18–100 with an email address;
+  - removes junk records with negative total purchases;
+  - new `customer_segment` column: High Value (over 10,000) / Medium Value (over 5,000) / Low Value;
+  - calculates days since the customer registered.
 - **Products:**
   - negative prices and stock quantities set to 0;
   - ratings kept between 0 and 5;
@@ -75,6 +80,7 @@ POWER BI                        sales reporting on the Gold tables
 | Bronze | `Bronze_layer_Product_load` | Load products (JSON) and archive the file |
 | Bronze | `Bronze_layer_transaction_load` | Load transactions (Parquet) and archive the file |
 | Silver | `Silverlayer_DB` | Create the `globalretail_silver` database |
+| Silver | `Silverlayer_customer_load` | Clean customers and load them incrementally with MERGE |
 | Silver | `Silverlayer_product_load` | Clean products and load them incrementally with MERGE |
 | Silver | `Silverlayer_transactions_load` | Clean orders and load them incrementally with MERGE |
 | Gold | `Goldlayer_DB` | Create the `globalretail_gold` database |
